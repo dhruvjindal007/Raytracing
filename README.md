@@ -33,26 +33,26 @@ The implementation is intentionally self-contained: vector arithmetic, ray–sph
 
 <div align="center">
 
-| Default image | Primary rays | Recursion setting | Scene objects |
-| :---: | :---: | :---: | :---: |
-| **640 × 480** | **307,200** | **5** | **6 spheres** |
-| 4:3 aspect ratio | One per pixel | Maximum depth | Including ground and light |
+|  Default image   | Primary rays  | Recursion setting |       Scene objects        |
+| :--------------: | :-----------: | :---------------: | :------------------------: |
+|  **640 × 480**   |  **307,200**  |       **5**       |       **6 spheres**        |
+| 4:3 aspect ratio | One per pixel |   Maximum depth   | Including ground and light |
 
 </div>
 
 ## Features
 
-| Capability | Implementation |
-| :--- | :--- |
-| **Perspective camera** | Pixel-center sampling and normalized camera rays with adjustable field of view |
-| **Ray–sphere intersection** | Geometric intersection test and nearest-hit selection |
-| **Recursive reflection** | Secondary reflected rays with Fresnel weighting |
-| **Refraction** | Snell's-law direction calculation with a total-internal-reflection check |
-| **Diffuse illumination** | Lambertian cosine term evaluated against emissive sphere centers |
-| **Hard shadows** | Visibility rays between surface points and light sources |
-| **Color processing** | Ambient contribution, clamping, gamma correction and 8-bit RGB conversion |
-| **Image output** | Binary PPM (`P6`) generated without an image library |
-| **Render timing** | Elapsed wall-clock time printed with `std::chrono` |
+| Capability                  | Implementation                                                                 |
+| :-------------------------- | :----------------------------------------------------------------------------- |
+| **Perspective camera**      | Pixel-center sampling and normalized camera rays with adjustable field of view |
+| **Ray–sphere intersection** | Geometric intersection test and nearest-hit selection                          |
+| **Recursive reflection**    | Secondary reflected rays with Fresnel weighting                                |
+| **Refraction**              | Snell's-law direction calculation with a total-internal-reflection check       |
+| **Diffuse illumination**    | Lambertian cosine term evaluated against emissive sphere centers               |
+| **Hard shadows**            | Visibility rays between surface points and light sources                       |
+| **Color processing**        | Ambient contribution, clamping, gamma correction and 8-bit RGB conversion      |
+| **Image output**            | Binary PPM (`P6`) generated without an image library                           |
+| **Render timing**           | Elapsed wall-clock time printed with `std::chrono`                             |
 
 ## Rendering Pipeline
 
@@ -84,9 +84,9 @@ flowchart TD
 ```
 
 <div align="center">
-  <img src="raytracer_project/ray_diagram.png" width="680" alt="Conceptual diagram of primary, reflected, refracted and shadow rays" />
+  <img src="raytracer_project/ray_tracing_architecture.png" width="680" alt="Conceptual diagram of primary, reflected, refracted and shadow rays" />
   <br />
-  <sub>Conceptual ray tracing diagram included in the original repository</sub>
+  <sub>Ray–surface interactions: primary rays, reflection, refraction and shadow rays.</sub>
 </div>
 
 ## Technical Design
@@ -142,16 +142,16 @@ The output file is `image.ppm` in the current working directory.
 
 ## Source Architecture
 
-| Symbol | Responsibility |
-| :--- | :--- |
-| `Vec3` | Vector arithmetic, component-wise color multiplication, normalization and dot/cross products |
-| `Ray` | Ray origin and direction |
-| `Sphere` | Scene geometry, material properties, emission and intersection testing |
-| `fresnel()` | Angle-dependent reflection weighting |
-| `refract()` | Transmitted direction and total internal reflection check |
-| `trace()` | Nearest hit, material shading, recursion and shadow visibility |
-| `render()` | Camera rays, pixel buffer, gamma conversion and PPM export |
-| `main()` | Scene construction and execution timing |
+| Symbol      | Responsibility                                                                               |
+| :---------- | :------------------------------------------------------------------------------------------- |
+| `Vec3`      | Vector arithmetic, component-wise color multiplication, normalization and dot/cross products |
+| `Ray`       | Ray origin and direction                                                                     |
+| `Sphere`    | Scene geometry, material properties, emission and intersection testing                       |
+| `fresnel()` | Angle-dependent reflection weighting                                                         |
+| `refract()` | Transmitted direction and total internal reflection check                                    |
+| `trace()`   | Nearest hit, material shading, recursion and shadow visibility                               |
+| `render()`  | Camera rays, pixel buffer, gamma conversion and PPM export                                   |
+| `main()`    | Scene construction and execution timing                                                      |
 
 ## Repository Structure
 
@@ -241,14 +241,14 @@ The converted `image.png` is separate from the committed `output.png` preview.
 
 The scene is defined directly in `main()`. The constructor accepts these parameters, in order:
 
-| Parameter | Purpose |
-| :--- | :--- |
-| `center` | 3D position of the sphere |
-| `radius` | Size of the sphere |
-| `surfaceColor` | RGB surface tint |
-| `reflection` | Enables the reflective material path when positive |
-| `transparency` | Enables and weights transmitted color |
-| `emissionColor` | Light contribution for emissive spheres |
+| Parameter       | Purpose                                            |
+| :-------------- | :------------------------------------------------- |
+| `center`        | 3D position of the sphere                          |
+| `radius`        | Size of the sphere                                 |
+| `surfaceColor`  | RGB surface tint                                   |
+| `reflection`    | Enables the reflective material path when positive |
+| `transparency`  | Enables and weights transmitted color              |
+| `emissionColor` | Light contribution for emissive spheres            |
 
 For example, add a blue-tinted diffuse sphere before the call to `render()`:
 
@@ -260,16 +260,16 @@ Recompile and run to render the updated scene.
 
 ### Default render configuration
 
-| Setting | Value | Location |
-| :--- | :---: | :--- |
-| Resolution | 640 × 480 | `render()` |
-| Field of view | 30° | `render()` |
-| Maximum recursion depth | 5 | `MAX_DEPTH` |
-| Ray origin bias | 0.0001 | `EPSILON` |
-| Refractive index | 1.1 | Optical helpers called by `trace()` |
-| Ambient factor | 0.1 | `trace()` |
-| Gamma | 2.2 | `render()` |
-| Samples per pixel | 1 | Camera loop |
+| Setting                 |   Value   | Location                            |
+| :---------------------- | :-------: | :---------------------------------- |
+| Resolution              | 640 × 480 | `render()`                          |
+| Field of view           |    30°    | `render()`                          |
+| Maximum recursion depth |     5     | `MAX_DEPTH`                         |
+| Ray origin bias         |  0.0001   | `EPSILON`                           |
+| Refractive index        |    1.1    | Optical helpers called by `trace()` |
+| Ambient factor          |    0.1    | `trace()`                           |
+| Gamma                   |    2.2    | `render()`                          |
+| Samples per pixel       |     1     | Camera loop                         |
 
 Change the desired values in `raytracer.cpp` and rebuild. Larger resolutions increase primary-ray count and pixel-buffer memory usage.
 
